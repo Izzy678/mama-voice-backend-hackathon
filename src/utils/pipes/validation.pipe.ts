@@ -14,7 +14,8 @@ export class JoiObjectValidationPipe implements PipeTransform {
 
       const value = await this.schema.validateAsync(dataToValidate, {
         stripUnknown: true,
-        presence: 'optional', // Make all fields optional by default
+        presence: 'optional',
+        convert: true,
       });
 
       return value;
