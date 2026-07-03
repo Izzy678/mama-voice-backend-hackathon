@@ -14,6 +14,5 @@ export interface AiVoiceQueryResponse {
   spokenResponse: string;
   spokenResponseEnglish: string;
   riskLevel: AiRiskLevel;
-  aiResponseText: string;
   isDangerSign: boolean;
 }

@@ -29,7 +29,9 @@ const VOICE_WRITING_RULES = `VOICE WRITING RULES for spokenResponse (native lang
 - Use warm transitions appropriate to the language.
 - End with a reassuring or encouraging sentence.
 - Target 45-90 seconds when read aloud.
-- Avoid medical textbook language and meta phrases like "I see you asked".
+- Do NOT restate or paraphrase the user's question.
+- Do NOT open with "I hear you are asking...", "mo gbọ́ pé...", "you asked about...", etc.
+- Sentence 1 must be the direct answer or most important advice.
 - Do NOT put a disclaimer in spokenResponse.`;
 
 const BILINGUAL_RULES = (language: LanguageEnum) => `CRITICAL BILINGUAL RULES:
