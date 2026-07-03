@@ -26,52 +26,53 @@ export class SpitchSttClient {
     mimeType: string,
     language: LanguageEnum,
   ): Promise<SttResult | null> {
-    const apiKey = this.configService.get<string>(envEnum.SPITCH_API_KEY);
-    if (!apiKey) {
-      return null;
-    }
+    // const apiKey = this.configService.get<string>(envEnum.SPITCH_API_KEY);
+    // if (!apiKey) {
+    //   return null;
+    // }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+     const controller = new AbortController();
+     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-    try {
-      const formData = new FormData();
-      const blob = new Blob([Uint8Array.from(audio)], { type: mimeType });
-      formData.append('content', blob, `audio.${this.extensionForMime(mimeType)}`);
-      formData.append('language', STT_LANGUAGE_CODE[language]);
-      formData.append('special_words', MATERNAL_HEALTH_STT_VOCABULARY);
+     try {
+    //   const formData = new FormData();
+    //   const blob = new Blob([Uint8Array.from(audio)], { type: mimeType });
+    //   formData.append('content', blob, `audio.${this.extensionForMime(mimeType)}`);
+    //   formData.append('language', STT_LANGUAGE_CODE[language]);
+    //   formData.append('special_words', MATERNAL_HEALTH_STT_VOCABULARY);
 
-      const response = await fetch(SPITCH_STT_URL, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: formData,
-        signal: controller.signal,
-      });
+    //   const response = await fetch(SPITCH_STT_URL, {
+    //     method: 'POST',
+    //     headers: {
+    //       Authorization: `Bearer ${apiKey}`,
+    //     },
+    //     body: formData,
+    //     signal: controller.signal,
+    //   });
 
-      if (!response.ok) {
-        const errorBody = await response.text();
-        this.logger.error(`Spitch STT failed: ${response.status} ${errorBody}`);
-        return null;
-      }
+    //   if (!response.ok) {
+    //     const errorBody = await response.text();
+    //     this.logger.error(`Spitch STT failed: ${response.status} ${errorBody}`);
+    //     return null;
+    //   }
 
-      const data = (await response.json()) as SpitchTranscriptionResponse;
-      const transcript = data.text?.trim() ?? '';
-      if (!transcript) {
-        return null;
-      }
+    //   const data = (await response.json()) as SpitchTranscriptionResponse;
+    //   const transcript = data.text?.trim() ?? '';
+    //   if (!transcript) {
+    //     return null;
+    //   }
 
-      this.logger.log(
-        `Spitch STT succeeded language=${language} transcript="${this.truncate(transcript)}"`,
-      );
-
-      return {
-        transcript,
-        confidence: 0.92,
-        detectedLanguage: language,
-        languageConfidence: 0.9,
-      };
+    //   this.logger.log(
+    //     `Spitch STT succeeded language=${language} transcript="${this.truncate(transcript)}"`,
+    //   );
+       
+    //   return {
+    //     transcript,
+    //     confidence: 0.92,
+    //     detectedLanguage: language,
+    //     languageConfidence: 0.9,
+    //   };
+    return null
     } catch (error) {
       this.logger.error(
         `Spitch STT request error: ${error instanceof Error ? error.message : String(error)}`,
