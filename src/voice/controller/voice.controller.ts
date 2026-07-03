@@ -24,10 +24,11 @@ import type { Token } from '../../auth/dto/auth.dto';
 import { JoiObjectValidationPipe } from '../../utils/pipes/validation.pipe';
 import {
     assertValidVoiceAudioFile,
+    voiceAudioQueryValidator,
     voiceTextQueryValidator,
 } from '../validation/voice.validation';
 import { VOICE_AUDIO_MAX_BYTES } from '../constants/voice-audio.constants';
-import type { UploadedVoiceFile } from '../dto/voice.dto';
+import type { UploadedVoiceFile, VoiceAudioQueryBody } from '../dto/voice.dto';
 import type { VoiceTextQueryBody } from '../dto/voice.dto';
 import {
     VoiceQueryResponseDto,
@@ -65,6 +66,11 @@ export class VoiceController {
                     format: 'binary',
                     description: 'Voice recording (MP3, WAV, OGG, M4A, AAC, or WebM, max 5 MB)',
                 },
+                conversationId: {
+                    type: 'string',
+                    format: 'uuid',
+                    description: 'Existing conversation to continue; omit to start a new chat',
+                },
             },
         },
     })
@@ -76,11 +82,16 @@ export class VoiceController {
     @ApiUnauthorizedResponse({ description: 'Missing or invalid access token' })
     async query(
         @UploadedFile() file: UploadedVoiceFile | undefined,
+        @Body(new JoiObjectValidationPipe(voiceAudioQueryValidator))
+        body: VoiceAudioQueryBody,
         @TokenDataDecorator() token: Token,
     ) {
-
         assertValidVoiceAudioFile(file);
-        const result = await this.voiceService.audioQuery(token.userId, file as UploadedVoiceFile);
+        const result = await this.voiceService.audioQuery(
+            token.userId,
+            file as UploadedVoiceFile,
+            { conversationId: body.conversationId },
+        );
         return result;
     }
 
@@ -101,6 +112,8 @@ export class VoiceController {
         body: VoiceTextQueryBody,
         @TokenDataDecorator() token: Token,
     ) {
-        return this.voiceService.textQuery(token.userId, body.textQuery);
+        return this.voiceService.textQuery(token.userId, body.textQuery, {
+            conversationId: body.conversationId,
+        });
     }
 }
