@@ -20,14 +20,14 @@ export class TtsService {
   ) {}
 
   async synthesize(text: string, language: LanguageEnum): Promise<TtsResult> {
-    const spitchResult = await this.spitchTtsClient.synthesize(text, language);
-    if (spitchResult) {
-      return {
-        audioBuffer: spitchResult.buffer,
-        audioContentType: spitchResult.contentType,
-        provider: 'spitch',
-      };
-    }
+    // const spitchResult = await this.spitchTtsClient.synthesize(text, language);
+    // if (spitchResult) {
+    //   return {
+    //     audioBuffer: spitchResult.buffer,
+    //     audioContentType: spitchResult.contentType,
+    //     provider: 'spitch',
+    //   };
+    // }
 
     const voice = resolveYarngptVoice(language);
     this.logger.log(`TTS falling back to YarnGPT voice=${voice}`);
