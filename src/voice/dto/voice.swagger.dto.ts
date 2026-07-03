@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LanguageEnum } from '../../user/enum/user.enum';
 import { AiRiskLevel } from '../../ai/enum/ai.enum';
 
@@ -9,6 +9,12 @@ export class VoiceTextQueryRequestDto {
     maxLength: 1000,
   })
   textQuery: string;
+
+  @ApiPropertyOptional({
+    example: '550e8400-e29b-41d4-a716-446655440000',
+    description: 'Existing conversation to continue; omit to start a new chat',
+  })
+  conversationId?: string;
 }
 
 export class VoiceTextQueryResponseDto {
@@ -46,6 +52,12 @@ export class VoiceTextQueryResponseDto {
     description: 'Language detected from the query text, null if unknown',
   })
   detectedLanguage: LanguageEnum | null;
+
+  @ApiProperty({
+    example: '550e8400-e29b-41d4-a716-446655440000',
+    description: 'Conversation thread this exchange was saved to',
+  })
+  conversationId: string;
 
   @ApiProperty({
     nullable: true,

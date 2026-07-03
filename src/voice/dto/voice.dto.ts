@@ -3,6 +3,15 @@ import { AiRiskLevel } from '../../ai/enum/ai.enum';
 
 export interface VoiceTextQueryBody {
   textQuery: string;
+  conversationId?: string;
+}
+
+export interface VoiceQueryOptions {
+  conversationId?: string;
+}
+
+export interface VoiceAudioQueryBody {
+  conversationId?: string;
 }
 
 export interface LanguageDetectionResult {
@@ -18,6 +27,7 @@ export interface VoiceTextQueryResponse {
   language: LanguageEnum;
   profileLanguage: LanguageEnum;
   detectedLanguage: LanguageEnum | null;
+  conversationId: string;
   audioUrl: string | null;
   audioContentType: string | null;
 }

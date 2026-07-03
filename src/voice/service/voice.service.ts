@@ -1,5 +1,8 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import type { AiConversationTurn } from '../../ai/dto/ai.dto';
 import { AiService } from '../../ai/service/ai.service';
+import { ConversationService } from '../../conversation/service/conversation.service';
+import { ConversationInputType } from '../../conversation/enum/conversation.enum';
 import { FileService } from '../../file/service/file.service';
 import { UserService } from '../../user/service/user.service';
 import { LanguageEnum } from '../../user/enum/user.enum';
@@ -9,6 +12,7 @@ import { SttService } from './stt.service';
 import { TtsService } from './tts.service';
 import type {
   UploadedVoiceFile,
+  VoiceQueryOptions,
   VoiceQueryResponse,
   VoiceTextQueryResponse,
 } from '../dto/voice.dto';
@@ -23,11 +27,13 @@ export class VoiceService {
     private readonly fileService: FileService,
     private readonly ttsService: TtsService,
     private readonly sttService: SttService,
+    private readonly conversationService: ConversationService,
   ) {}
 
   async audioQuery(
     userId: string,
     file: UploadedVoiceFile,
+    options: VoiceQueryOptions = {},
   ): Promise<VoiceQueryResponse> {
     const profileLanguage = await this.resolveUserLanguage(userId);
 
@@ -67,6 +73,11 @@ export class VoiceService {
       effectiveLanguage,
       profileLanguage,
       sttResult.detectedLanguage,
+      {
+        conversationId: options.conversationId,
+        inputType: ConversationInputType.Voice,
+        sttConfidence: sttResult.confidence,
+      },
     );
 
     return {
@@ -79,6 +90,7 @@ export class VoiceService {
   async textQuery(
     userId: string,
     textQuery: string,
+    options: VoiceQueryOptions = {},
   ): Promise<VoiceTextQueryResponse> {
     const profileLanguage = await this.resolveUserLanguage(userId);
 
@@ -105,6 +117,10 @@ export class VoiceService {
       effectiveLanguage,
       profileLanguage,
       detection?.detectedLanguage ?? null,
+      {
+        conversationId: options.conversationId,
+        inputType: ConversationInputType.Text,
+      },
     );
   }
 
@@ -114,11 +130,31 @@ export class VoiceService {
     language: LanguageEnum,
     profileLanguage: LanguageEnum,
     detectedLanguage: LanguageEnum | null,
+    options: {
+      conversationId?: string;
+      inputType: ConversationInputType;
+      sttConfidence?: number | null;
+    },
   ): Promise<VoiceTextQueryResponse> {
+    const conversation = await this.conversationService.resolveConversation(
+      userId,
+      options.conversationId,
+    );
+
+    const history = await this.conversationService.getHistoryForAi(
+      conversation.id,
+    );
+
+    const aiHistory: AiConversationTurn[] = history.map((turn) => ({
+      role: turn.role,
+      content: turn.content,
+    }));
+
     const aiResponse = await this.aiService.queryForVoice(
       userId,
       textQuery,
       language,
+      aiHistory,
     );
 
     const ttsResult = await this.ttsService.synthesize(
@@ -135,6 +171,26 @@ export class VoiceService {
       );
     }
 
+    await this.conversationService.appendExchange(
+      conversation.id,
+      {
+        content: textQuery,
+        inputType: options.inputType,
+        language: detectedLanguage ?? language,
+        sttConfidence: options.sttConfidence ?? null,
+      },
+      {
+        content: aiResponse.spokenResponseEnglish,
+        spokenResponse: aiResponse.spokenResponse,
+        language,
+        riskLevel: aiResponse.riskLevel,
+        audioUrl,
+        audioContentType: audioUrl
+          ? (ttsResult.audioContentType ?? 'audio/mpeg')
+          : null,
+      },
+    );
+
     return {
       spokenResponse: aiResponse.spokenResponse,
       spokenResponseEnglish: aiResponse.spokenResponseEnglish,
@@ -143,6 +199,7 @@ export class VoiceService {
       language,
       profileLanguage,
       detectedLanguage,
+      conversationId: conversation.id,
       audioUrl,
       audioContentType: audioUrl
         ? (ttsResult.audioContentType ?? 'audio/mpeg')

@@ -14,6 +14,11 @@ export const voiceTextQueryValidator = Joi.object({
       'string.max': 'textQuery must not exceed 1000 characters',
       'any.required': 'textQuery is required',
     }),
+  conversationId: Joi.string().uuid().optional(),
+});
+
+export const voiceAudioQueryValidator = Joi.object({
+  conversationId: Joi.string().uuid().optional(),
 });
 
 

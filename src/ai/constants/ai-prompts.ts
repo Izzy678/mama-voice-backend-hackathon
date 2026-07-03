@@ -41,4 +41,5 @@ export function buildAssistantSystemPrompt(context: AiPromptContext): string {
 export interface VoicePromptInput {
   context: AiPromptContext;
   language: LanguageEnum;
+  hasHistory?: boolean;
 }

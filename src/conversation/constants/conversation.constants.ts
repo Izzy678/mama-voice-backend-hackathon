@@ -1,0 +1,3 @@
+export const DEFAULT_CONVERSATION_TITLE = 'New chat';
+export const CONVERSATION_TITLE_MAX_LENGTH = 80;
+export const MAX_HISTORY_MESSAGES = 20;

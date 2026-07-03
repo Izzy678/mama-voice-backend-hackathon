@@ -50,25 +50,39 @@ const JSON_SCHEMA = `Return ONLY valid JSON with exactly this shape:
 spokenResponse is optimized for listening in the user's language.
 All fields are required.`;
 
+const CONTINUATION_RULES = `CONVERSATION CONTINUATION RULES:
+- You are continuing an existing conversation with this mother.
+- Answer her latest question directly without repeating prior advice.
+- Only refer back to earlier messages when the user explicitly asks for a follow-up or clarification.`;
+
 @Injectable()
 export class PromptBuilderService {
   buildVoiceSystemPrompt(input: VoicePromptInput): string {
-    const { context, language } = input;
+    const { context, language, hasHistory } = input;
 
-    return [
+    const sections = [
       ASSISTANT_IDENTITY,
       '',
       'USER CONTEXT',
       this.buildContextBlock(context, language),
       '',
       BEHAVIOUR_RULES,
+    ];
+
+    if (hasHistory) {
+      sections.push('', CONTINUATION_RULES);
+    }
+
+    sections.push(
       '',
       BILINGUAL_RULES(language),
       '',
       VOICE_WRITING_RULES,
       '',
       JSON_SCHEMA,
-    ].join('\n');
+    );
+
+    return sections.join('\n');
   }
 
   buildVoiceUserMessage(textQuery: string): string {

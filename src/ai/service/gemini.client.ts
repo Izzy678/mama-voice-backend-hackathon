@@ -4,11 +4,13 @@ import { envEnum } from '../../utils/enum/env.enum';
 import type { AiPromptContext } from '../constants/ai-prompts';
 import { buildAssistantSystemPrompt } from '../constants/ai-prompts';
 import { LanguageEnum } from '../../user/enum/user.enum';
+import type { AiConversationTurn } from '../dto/ai.dto';
 import { PromptBuilderService } from './prompt-builder.service';
 
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 const DEFAULT_TEMPERATURE = 0.2;
 const VOICE_MAX_OUTPUT_TOKENS = 4096;
+const TITLE_MAX_OUTPUT_TOKENS = 24;
 const REQUEST_TIMEOUT_MS = 30_000;
 const GEMINI_API_BASE =
   'https://generativelanguage.googleapis.com/v1beta/models';
@@ -90,13 +92,26 @@ export class GeminiClient {
     context: AiPromptContext,
     textQuery: string,
     language: LanguageEnum,
+    history: AiConversationTurn[] = [],
   ): Promise<string | null> {
     const systemInstruction = this.promptBuilderService.buildVoiceSystemPrompt({
       context,
       language,
+      hasHistory: history.length > 0,
     });
     const userMessage = this.promptBuilderService.buildVoiceUserMessage(textQuery);
     const url = `${GEMINI_API_BASE}/${this.model}:generateContent?key=${this.apiKey}`;
+
+    const contents = [
+      ...history.map((turn) => ({
+        role: turn.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: turn.content }],
+      })),
+      {
+        role: 'user',
+        parts: [{ text: userMessage }],
+      },
+    ];
 
     try {
       const response = await this.fetchWithTimeout(url, {
@@ -106,12 +121,7 @@ export class GeminiClient {
           systemInstruction: {
             parts: [{ text: systemInstruction }],
           },
-          contents: [
-            {
-              role: 'user',
-              parts: [{ text: userMessage }],
-            },
-          ],
+          contents,
           generationConfig: {
             temperature: DEFAULT_TEMPERATURE,
             maxOutputTokens: VOICE_MAX_OUTPUT_TOKENS,
@@ -136,6 +146,59 @@ export class GeminiClient {
     } catch (error) {
       this.logger.error(
         `Gemini voice request error: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return null;
+    }
+  }
+
+  async generateConversationTitle(question: string): Promise<string | null> {
+    const trimmed = question.trim();
+    if (!trimmed) {
+      return null;
+    }
+
+    const url = `${GEMINI_API_BASE}/${this.model}:generateContent?key=${this.apiKey}`;
+
+    try {
+      const response = await this.fetchWithTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text: [
+                    'Summarize this maternal health question in 6 English words or fewer for a short chat title.',
+                    'Return only the title text — no quotes, labels, or trailing punctuation.',
+                    `Question: ${trimmed}`,
+                  ].join('\n'),
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        const errorBody = await response.text();
+        this.logger.error(
+          `Gemini conversation title failed: ${response.status} ${errorBody}`,
+        );
+        return null;
+      }
+
+      const data = (await response.json()) as GeminiGenerateResponse;
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      return text || null;
+    } catch (error) {
+      this.logger.error(
+        `Gemini conversation title error: ${error instanceof Error ? error.message : String(error)}`,
       );
       return null;
     }

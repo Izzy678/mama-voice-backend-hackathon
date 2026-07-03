@@ -1,6 +1,11 @@
 import { AiRiskLevel } from '../enum/ai.enum';
 
 
+export interface AiConversationTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 export interface AiQueryBody {
   textQuery: string;
 }
