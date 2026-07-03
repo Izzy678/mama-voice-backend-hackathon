@@ -19,6 +19,7 @@ import { GenericApiModule } from './generic-api/generic-api.module';
 import { AiModule } from './ai/ai.module';
 import { VaccineModule } from './vaccines/vaccine.module';
 import { TrackerModule } from './tracker/tracker.module';
+import { ConversationModule } from './conversation/conversation.module';
 import { VoiceModule } from './voice/voice.module';
 import { FileModule } from './file/file.module';
 
@@ -56,6 +57,7 @@ import { FileModule } from './file/file.module';
     AiModule,
     VaccineModule,
     TrackerModule,
+    ConversationModule,
     FileModule,
     VoiceModule,
   ],
