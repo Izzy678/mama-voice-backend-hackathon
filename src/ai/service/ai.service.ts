@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { AiContextService } from './ai-context.service';
 import { GeminiClient } from './gemini.client';
 import { ClaudeClient } from './claude.client';
-import type { AiQueryResponse, AiVoiceQueryResponse } from '../dto/ai.dto';
+import type { AiConversationTurn, AiQueryResponse, AiVoiceQueryResponse } from '../dto/ai.dto';
 import { AiRiskLevel } from '../enum/ai.enum';
 import { LanguageEnum } from '../../user/enum/user.enum';
 
@@ -43,6 +43,7 @@ export class AiService {
     userId: string,
     textQuery: string,
     language: LanguageEnum,
+    history: AiConversationTurn[] = [],
   ): Promise<AiVoiceQueryResponse> {
     const context = await this.aiContextService.buildContext(userId);
 
@@ -50,6 +51,7 @@ export class AiService {
       context,
       textQuery,
       language,
+      history,
     );
     const parsed = JSON.parse(rawResponse || '{}') as AiVoiceQueryResponse;
 
@@ -61,5 +63,7 @@ export class AiService {
     };
   }
 
-
+  async generateConversationTitle(question: string): Promise<string | null> {
+    return this.geminiClient.generateConversationTitle(question);
+  }
 }
