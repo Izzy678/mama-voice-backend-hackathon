@@ -4,7 +4,7 @@ import { normalizeVoiceAudioMimeType } from '../constants/voice-audio.constants'
 import { resolveEffectiveLanguage } from '../constants/resolve-detected-language';
 import { GeminiSttClient } from './gemini-stt.client';
 import { SpitchSttClient } from './spitch-stt.client';
-import { SttResult } from '../dto/voice.dto';
+import { SttResult, LanguageDetectionResult } from '../dto/voice.dto';
 
 @Injectable()
 export class SttService {
@@ -14,6 +14,13 @@ export class SttService {
     private readonly spitchSttClient: SpitchSttClient,
     private readonly geminiSttClient: GeminiSttClient,
   ) {}
+
+  async detectTextLanguage(
+    text: string,
+    profileLanguage: LanguageEnum,
+  ): Promise<LanguageDetectionResult | null> {
+    return this.geminiSttClient.detectTextLanguage(text, profileLanguage);
+  }
 
   async transcribe(
     audio: Buffer,

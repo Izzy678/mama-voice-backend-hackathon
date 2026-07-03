@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { envEnum } from '../../utils/enum/env.enum';
 import { YARNGPT_MAX_TEXT_LENGTH, YARNGPT_TTS_URL } from '../constants/yarngpt-voices';
 
-const REQUEST_TIMEOUT_MS = 30_000;
+// const REQUEST_TIMEOUT_MS = 30_000;
 
 @Injectable()
 export class YarngptClient {
@@ -15,15 +15,14 @@ export class YarngptClient {
   }
 
   async synthesize(text: string, voice: string): Promise<Buffer | null> {
-
-
     const trimmed = text.trim().slice(0, YARNGPT_MAX_TEXT_LENGTH);
     if (!trimmed) {
       return null;
     }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    // Timeout disabled for YarnGPT testing — re-enable before production.
+    // const controller = new AbortController();
+    // const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
       const response = await fetch(YARNGPT_TTS_URL, {
@@ -37,7 +36,7 @@ export class YarngptClient {
           voice,
           response_format: 'mp3',
         }),
-        signal: controller.signal,
+        // signal: controller.signal,
       });
 
       if (!response.ok) {
@@ -53,8 +52,6 @@ export class YarngptClient {
         `YarnGPT TTS request error: ${error instanceof Error ? error.message : String(error)}`,
       );
       return null;
-    } finally {
-      clearTimeout(timeout);
     }
   }
 }

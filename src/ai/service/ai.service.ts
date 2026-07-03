@@ -57,7 +57,6 @@ export class AiService {
       spokenResponse: parsed?.spokenResponse || UNAVAILABLE_FALLBACK,
       spokenResponseEnglish: parsed?.spokenResponseEnglish || UNAVAILABLE_FALLBACK,
       riskLevel: parsed?.riskLevel || AiRiskLevel.LOW,
-      aiResponseText: parsed.aiResponseText || UNAVAILABLE_FALLBACK,
       isDangerSign: false,
     };
   }

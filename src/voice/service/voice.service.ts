@@ -65,12 +65,12 @@ export class VoiceService {
       userId,
       sttResult.transcript,
       effectiveLanguage,
+      profileLanguage,
+      sttResult.detectedLanguage,
     );
 
     return {
       ...response,
-      profileLanguage,
-      detectedLanguage: sttResult.detectedLanguage,
       transcript: sttResult.transcript,
       sttConfidence: sttResult.confidence,
     };
@@ -80,14 +80,40 @@ export class VoiceService {
     userId: string,
     textQuery: string,
   ): Promise<VoiceTextQueryResponse> {
-    const language = await this.resolveUserLanguage(userId);
-    return this.buildVoiceResponse(userId, textQuery, language);
+    const profileLanguage = await this.resolveUserLanguage(userId);
+
+    const detection = await this.sttService.detectTextLanguage(
+      textQuery,
+      profileLanguage,
+    );
+
+    const effectiveLanguage = resolveEffectiveLanguage(
+      profileLanguage,
+      detection?.detectedLanguage ?? null,
+      detection?.languageConfidence ?? 0,
+    );
+
+    if (effectiveLanguage !== profileLanguage) {
+      this.logger.log(
+        `textQuery userId=${userId} using detected language=${effectiveLanguage} instead of profileLanguage=${profileLanguage}`,
+      );
+    }
+
+    return this.buildVoiceResponse(
+      userId,
+      textQuery,
+      effectiveLanguage,
+      profileLanguage,
+      detection?.detectedLanguage ?? null,
+    );
   }
 
   private async buildVoiceResponse(
     userId: string,
     textQuery: string,
     language: LanguageEnum,
+    profileLanguage: LanguageEnum,
+    detectedLanguage: LanguageEnum | null,
   ): Promise<VoiceTextQueryResponse> {
     const aiResponse = await this.aiService.queryForVoice(
       userId,
@@ -113,9 +139,10 @@ export class VoiceService {
       spokenResponse: aiResponse.spokenResponse,
       spokenResponseEnglish: aiResponse.spokenResponseEnglish,
       riskLevel: aiResponse.riskLevel,
-      aiResponseText: aiResponse.aiResponseText,
       isDangerSign: aiResponse.isDangerSign,
       language,
+      profileLanguage,
+      detectedLanguage,
       audioUrl,
       audioContentType: audioUrl
         ? (ttsResult.audioContentType ?? 'audio/mpeg')

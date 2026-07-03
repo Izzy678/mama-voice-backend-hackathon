@@ -30,18 +30,22 @@ export class VoiceTextQueryResponseDto {
   @ApiProperty({ enum: AiRiskLevel, example: AiRiskLevel.LOW })
   riskLevel: AiRiskLevel;
 
-  @ApiProperty({
-    example:
-      'Amaka, at six weeks pregnant, it is important to eat good foods like beans and vegetables...',
-    description: 'English text summary for display',
-  })
-  aiResponseText: string;
-
   @ApiProperty({ example: false })
   isDangerSign: boolean;
 
   @ApiProperty({ enum: LanguageEnum, example: LanguageEnum.Yoruba })
   language: LanguageEnum;
+
+  @ApiProperty({ enum: LanguageEnum, example: LanguageEnum.Yoruba })
+  profileLanguage: LanguageEnum;
+
+  @ApiProperty({
+    enum: LanguageEnum,
+    example: LanguageEnum.Igbo,
+    nullable: true,
+    description: 'Language detected from the query text, null if unknown',
+  })
+  detectedLanguage: LanguageEnum | null;
 
   @ApiProperty({
     nullable: true,
@@ -56,17 +60,6 @@ export class VoiceTextQueryResponseDto {
 }
 
 export class VoiceQueryResponseDto extends VoiceTextQueryResponseDto {
-  @ApiProperty({ enum: LanguageEnum, example: LanguageEnum.Yoruba })
-  profileLanguage: LanguageEnum;
-
-  @ApiProperty({
-    enum: LanguageEnum,
-    example: LanguageEnum.Igbo,
-    nullable: true,
-    description: 'Language detected from audio, null if unknown',
-  })
-  detectedLanguage: LanguageEnum | null;
-
   @ApiProperty({
     example: 'Kini awon oúnjẹ tí mo gbọ́dọ̀ jẹ ní igba ọmọbírin?',
   })

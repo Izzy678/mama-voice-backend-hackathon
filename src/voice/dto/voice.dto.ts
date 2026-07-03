@@ -5,13 +5,19 @@ export interface VoiceTextQueryBody {
   textQuery: string;
 }
 
+export interface LanguageDetectionResult {
+  detectedLanguage: LanguageEnum | null;
+  languageConfidence: number;
+}
+
 export interface VoiceTextQueryResponse {
   spokenResponse: string;
   spokenResponseEnglish: string;
   riskLevel: AiRiskLevel;
-  aiResponseText: string;
   isDangerSign: boolean;
   language: LanguageEnum;
+  profileLanguage: LanguageEnum;
+  detectedLanguage: LanguageEnum | null;
   audioUrl: string | null;
   audioContentType: string | null;
 }
