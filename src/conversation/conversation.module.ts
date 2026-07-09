@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AiModule } from '../ai/ai.module';
 import { ConversationController } from './controller/conversation.controller';
 import { ConversationMessageEntity } from './entity/conversation-message.entity';
 import { ConversationEntity } from './entity/conversation.entity';
