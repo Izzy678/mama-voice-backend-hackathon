@@ -207,6 +207,10 @@ export class ConversationService {
   }
 
   private async resolveTitleForFirstMessage(content: string): Promise<string> {
+    const normalized = content.replace(/\s+/g, ' ').trim();
+    if (normalized && normalized.length <= CONVERSATION_TITLE_MAX_LENGTH) {
+      return normalized;
+    }
     const generated = await this.aiService.generateConversationTitle(content);
     if (generated) {
       const normalized = this.normalizeGeneratedTitle(generated);

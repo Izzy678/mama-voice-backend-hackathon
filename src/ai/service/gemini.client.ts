@@ -170,8 +170,12 @@ export class GeminiClient {
               parts: [
                 {
                   text: [
-                    'Summarize this maternal health question in 6 English words or fewer for a short chat title.',
-                    'Return only the title text — no quotes, labels, or trailing punctuation.',
+                    'Create a short chat title for this maternal health question from a Nigerian mother.',
+                    'Rules:',
+                    '- Write the title in the SAME language as the question (Yoruba, Igbo, Hausa, or English).',
+                    '- Do NOT translate the title to English unless the question is in English.',
+                    '- Use 6 words or fewer.',
+                    '- Return only the title text — no quotes, labels, or trailing punctuation.',
                     `Question: ${trimmed}`,
                   ].join('\n'),
                 },
@@ -180,7 +184,7 @@ export class GeminiClient {
           ],
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
+           // maxOutputTokens: TITLE_MAX_OUTPUT_TOKENS,
           },
         }),
       });
