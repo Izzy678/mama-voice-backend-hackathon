@@ -29,7 +29,7 @@ async function bootstrap() {
   app.useGlobalFilters(new GlobalExceptionFilter());
   setupSwagger(app);
 
-  const port = process.env.PORT ?? 3000;
+  const port = process.env.PORT ?? 3004;
   await app.listen(port);
   Logger.debug(`Application is running on port ${port}`);
   Logger.debug(`Swagger docs available at http://localhost:${port}/docs`);
