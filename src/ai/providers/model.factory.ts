@@ -33,8 +33,8 @@ export class ModelFactory {
   }
 
   /** Multimodal STT needs a Google model that accepts audio. */
-  createMultimodalModel(options: CreateModelOptions = {}): BaseChatModel {
-    return this.buildGoogleModel(AiProviderEnum.Google);
+  createMultimodalModel(_options: CreateModelOptions = {}): BaseChatModel {
+    return this.buildGoogleModel(DEFAULT_GEMINI_MODEL);
   }
 
   createChatModel(provider: AiProviderEnum, options: CreateModelOptions = {}): BaseChatModel {

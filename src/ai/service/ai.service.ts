@@ -101,8 +101,6 @@ export class AiService {
       new HumanMessage(userMessage),
     ];
 
-    console.log(messages);
-
     try {
       const parsed = await this.invokeWithFallback(
         (model) =>
@@ -257,8 +255,8 @@ export class AiService {
     run: (model: BaseChatModel) => Promise<T>,
     options?: { temperature?: number; maxOutputTokens?: number },
   ): Promise<T> {
-    const primary = this.modelFactory.createChatModel(AiProviderEnum.Google);
-    const fallback = this.modelFactory.createChatModel(AiProviderEnum.Anthropic);
+    const fallback = this.modelFactory.createChatModel(AiProviderEnum.Google);
+    const primary = this.modelFactory.createChatModel(AiProviderEnum.Anthropic);
 
     try {
       return await run(primary);
