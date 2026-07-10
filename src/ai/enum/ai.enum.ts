@@ -4,3 +4,9 @@ export enum AiRiskLevel {
   HIGH = 'HIGH',
   EMERGENCY = 'EMERGENCY',
 }
+
+
+export enum AiProviderEnum {
+  Google = 'google',
+  Anthropic = 'anthropic',
+}
