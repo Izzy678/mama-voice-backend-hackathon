@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { AiService } from '../../ai/service/ai.service';
 import { LanguageEnum } from '../../user/enum/user.enum';
 import { normalizeVoiceAudioMimeType } from '../constants/voice-audio.constants';
 import { resolveEffectiveLanguage } from '../constants/resolve-detected-language';
-import { GeminiSttClient } from './gemini-stt.client';
 import { SpitchSttClient } from './spitch-stt.client';
 import { SttResult, LanguageDetectionResult } from '../dto/voice.dto';
 
@@ -12,14 +12,14 @@ export class SttService {
 
   constructor(
     private readonly spitchSttClient: SpitchSttClient,
-    private readonly geminiSttClient: GeminiSttClient,
+    private readonly aiService: AiService,
   ) {}
 
   async detectTextLanguage(
     text: string,
     profileLanguage: LanguageEnum,
   ): Promise<LanguageDetectionResult | null> {
-    return this.geminiSttClient.detectTextLanguage(text, profileLanguage);
+    return this.aiService.detectTextLanguage(text, profileLanguage);
   }
 
   async transcribe(
@@ -29,7 +29,7 @@ export class SttService {
   ): Promise<SttResult | null> {
     const normalizedMimeType = normalizeVoiceAudioMimeType(mimeType);
 
-    const geminiResult = await this.geminiSttClient.transcribe(
+    const geminiResult = await this.aiService.transcribe(
       audio,
       normalizedMimeType,
       profileLanguage,
@@ -68,7 +68,6 @@ export class SttService {
     if (!result.transcript.trim()) {
       return result;
     }
-
 
     return {
       ...result,

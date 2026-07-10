@@ -46,14 +46,6 @@ export interface SttResult {
   languageConfidence: number;
 }
 
-export interface GeminiGenerateResponse {
-  candidates?: Array<{
-    content?: {
-      parts?: Array<{ text?: string }>;
-    };
-  }>;
-}
-
 export interface UploadedVoiceFile {
   buffer: Buffer;
   mimetype: string;
