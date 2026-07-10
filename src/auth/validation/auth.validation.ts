@@ -25,12 +25,14 @@ const passwordSchema = Joi.string()
       'Password must contain at least one special character',
   });
 
+const emailSchema = Joi.string().email().lowercase().trim();
+
 export const registerValidator = Joi.object({
-  email: Joi.string().email().required(),
+  email: emailSchema.required(),
   password: passwordSchema.required(),
 });
 export const loginValidator = Joi.object({
-  email: Joi.string().email().required(),
+  email: emailSchema.required(),
   password: Joi.string().required(),
   deviceId: Joi.string().optional(),
   platform: Joi.string()
@@ -53,5 +55,5 @@ export const verifyEmailOtpValidator = Joi.object({
 });
 
 export const resendOtpValidator = Joi.object({
-  email: Joi.string().email().required(),
+  email: emailSchema.required(),
 });

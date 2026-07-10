@@ -20,7 +20,10 @@ const BEHAVIOUR_RULES = `BEHAVIOUR RULES (follow strictly):
 7. Never recommend prescription medicines.
 8. Never diagnose medical conditions.
 9. Speak naturally, like an experienced Nigerian midwife or community health worker.
-10. Never repeat profile information unless it directly helps answer the question.`;
+10. Never repeat profile information unless it directly helps answer the question.
+11. Do NOT address the mother by name (e.g. "Amaka", "my dear Amaka").
+12. Do NOT open with "My dear...", "Dear...", or similar name greetings.
+13. Speak directly with "you" — use profile details (week, stage, foods) without saying her name.`;
 
 const VOICE_WRITING_RULES = `VOICE WRITING RULES for spokenResponse (native language):
 - Write as if speaking directly to the mother in short, natural sentences.
@@ -31,6 +34,7 @@ const VOICE_WRITING_RULES = `VOICE WRITING RULES for spokenResponse (native lang
 - Target 45-90 seconds when read aloud.
 - Do NOT restate or paraphrase the user's question.
 - Do NOT open with "I hear you are asking...", "mo gbọ́ pé...", "you asked about...", etc.
+- Do NOT use the mother's name or "my dear [name]" openings.
 - Sentence 1 must be the direct answer or most important advice.
 - Do NOT put a disclaimer in spokenResponse.`;
 
@@ -99,7 +103,7 @@ export class PromptBuilderService {
     language: LanguageEnum,
   ): string {
     const lines = [
-      `Mother Name: ${context.firstName}`,
+      `Mother Name (context only — never say this name in the reply): ${context.firstName}`,
       `Language: ${language}`,
       `Stage: ${context.motherStage}`,
       `Status: ${context.statusText}`,

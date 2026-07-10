@@ -4,8 +4,8 @@ import { AiController } from './controller/ai.controller';
 import { AiService } from './service/ai.service';
 import { AiContextService } from './service/ai-context.service';
 import { PromptBuilderService } from './service/prompt-builder.service';
-import { ClaudeClient } from './service/claude.client';
-import { GeminiClient } from './service/gemini.client';
+import { ModelFactory } from './providers/model.factory';
+
 @Global()
 @Module({
   imports: [DashboardModule],
@@ -14,8 +14,7 @@ import { GeminiClient } from './service/gemini.client';
     AiService,
     AiContextService,
     PromptBuilderService,
-    GeminiClient,
-    ClaudeClient,
+    ModelFactory,
   ],
   exports: [AiService],
 })
