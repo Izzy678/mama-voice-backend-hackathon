@@ -5,7 +5,10 @@ import { FOOD_SEED_DATA, FoodItem } from '../data/food.seed';
 import { FoodEntity } from '../entity/food.entity';
 import { FoodStageEnum } from '../enum/food.enum';
 import { LanguageEnum } from '../../user/enum/user.enum';
-import { translateFoodTerms } from '../constants/food-term-translations';
+import {
+  translateFoodCategory,
+  translateFoodTerms,
+} from '../constants/food-term-translations';
 
 const DEFAULT_FOOD_IMAGE_URL =
   'https://res.cloudinary.com/djnl9luvi/image/upload/v1781598746/default-image_zuz3ag.webp';
@@ -88,7 +91,7 @@ export class FoodService implements OnModuleInit {
     return {
       id: food.id,
       name: resolve(food.name),
-      category: food.category,
+      category: translateFoodCategory(food.category, lang),
       benefits: resolve(food.benefits),
       mamaVoiceTip: resolve(food.mamaVoiceTip),
       dangerWarning: food.dangerWarning ? resolve(food.dangerWarning) : null,

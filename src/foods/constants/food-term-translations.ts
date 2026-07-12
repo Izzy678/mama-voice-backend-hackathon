@@ -1,4 +1,5 @@
 import { LanguageEnum } from '../../user/enum/user.enum';
+import { FoodCategoryEnum } from '../enum/food.enum';
 
 /**
  * Shared dictionary of short, recurring terms used in `FoodEntity.keyNutrients`
@@ -645,4 +646,79 @@ export function translateFoodTerm(term: string, lang: LanguageEnum): string {
 
 export function translateFoodTerms(terms: string[], lang: LanguageEnum): string[] {
   return terms.map((term) => translateFoodTerm(term, lang));
+}
+
+/**
+ * Translations for `FoodEntity.category` (`FoodCategoryEnum`), resolved at
+ * read time the same way as `FOOD_TERM_TRANSLATIONS` above.
+ */
+export const FOOD_CATEGORY_TRANSLATIONS: Record<
+  FoodCategoryEnum,
+  Record<LanguageEnum, string>
+> = {
+  [FoodCategoryEnum.Vegetables]: {
+    [LanguageEnum.English]: 'Vegetables',
+    [LanguageEnum.Yoruba]: 'Ewébẹ̀ (Vegetables)',
+    [LanguageEnum.Igbo]: 'Akwụkwọ Nri (Vegetables)',
+    [LanguageEnum.Hausa]: 'Kayan Lambu (Vegetables)',
+  },
+  [FoodCategoryEnum.Legumes]: {
+    [LanguageEnum.English]: 'Legumes',
+    [LanguageEnum.Yoruba]: 'Ẹ̀wà àti Irúgbìn (Legumes)',
+    [LanguageEnum.Igbo]: 'Agwa na Mkpụrụ Ọzọ (Legumes)',
+    [LanguageEnum.Hausa]: 'Wake da Iri (Legumes)',
+  },
+  [FoodCategoryEnum.Proteins]: {
+    [LanguageEnum.English]: 'Proteins',
+    [LanguageEnum.Yoruba]: 'Amuaradagba (Proteins)',
+    [LanguageEnum.Igbo]: 'Protein (Nri Na-ewulite Ahụ)',
+    [LanguageEnum.Hausa]: 'Sinadarin Protein',
+  },
+  [FoodCategoryEnum.Grains]: {
+    [LanguageEnum.English]: 'Grains',
+    [LanguageEnum.Yoruba]: 'Ọkà (Grains)',
+    [LanguageEnum.Igbo]: 'Ọka na Nri Ndị Ọzọ (Grains)',
+    [LanguageEnum.Hausa]: 'Hatsi (Grains)',
+  },
+  [FoodCategoryEnum.Fruits]: {
+    [LanguageEnum.English]: 'Fruits',
+    [LanguageEnum.Yoruba]: 'Èso (Fruits)',
+    [LanguageEnum.Igbo]: 'Mkpụrụ Osisi (Fruits)',
+    [LanguageEnum.Hausa]: "'Ya'yan Itace (Fruits)",
+  },
+  [FoodCategoryEnum.Dairy]: {
+    [LanguageEnum.English]: 'Dairy',
+    [LanguageEnum.Yoruba]: 'Ọjà Wàrà (Dairy)',
+    [LanguageEnum.Igbo]: 'Ngwaahịa Mmiri Ara Ehi (Dairy)',
+    [LanguageEnum.Hausa]: 'Kayayyakin Kiwo (Dairy)',
+  },
+  [FoodCategoryEnum.Fats]: {
+    [LanguageEnum.English]: 'Fats',
+    [LanguageEnum.Yoruba]: 'Ọ̀rá àti Òróró (Fats)',
+    [LanguageEnum.Igbo]: 'Abụba na Mmanụ (Fats)',
+    [LanguageEnum.Hausa]: 'Man Mai da Kitse (Fats)',
+  },
+  [FoodCategoryEnum.Soups]: {
+    [LanguageEnum.English]: 'Soups',
+    [LanguageEnum.Yoruba]: 'Ọbẹ̀ (Soups)',
+    [LanguageEnum.Igbo]: 'Ofe (Soups)',
+    [LanguageEnum.Hausa]: 'Miya (Soups)',
+  },
+  [FoodCategoryEnum.Drinks]: {
+    [LanguageEnum.English]: 'Drinks',
+    [LanguageEnum.Yoruba]: 'Ohun Mímu (Drinks)',
+    [LanguageEnum.Igbo]: 'Ihe Ọṅụṅụ (Drinks)',
+    [LanguageEnum.Hausa]: 'Abin Sha (Drinks)',
+  },
+};
+
+export function translateFoodCategory(
+  category: FoodCategoryEnum,
+  lang: LanguageEnum,
+): string {
+  return (
+    FOOD_CATEGORY_TRANSLATIONS[category]?.[lang] ??
+    FOOD_CATEGORY_TRANSLATIONS[category]?.[LanguageEnum.English] ??
+    category
+  );
 }

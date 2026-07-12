@@ -1454,7 +1454,7 @@ export const FOOD_SEED_DATA: FoodItem[] = [
 
   {
     name: t('Palm Oil', 'Òróró Pupa', 'Mmanụ Nkwu', 'Man Ja'),
-    category: FoodCategoryEnum.Dairy,
+    category: FoodCategoryEnum.Fats,
     benefits: t(
       'Nigeria\'s most important cooking fat. Red palm oil is one of the richest natural sources of vitamin A (as beta-carotene) and vitamin E. Vitamin A is critical for the baby\'s eye development, immune system, and skin. Supports absorption of fat-soluble vitamins.',
       'Ọ̀rá sísè tí ó ṣe pàtàkì jùlọ ní Nàìjíríà. Òróró pupa jẹ́ ọ̀kan lára àwọn orísun àdánidá tí ó pọ̀ jùlọ fún vitamin A (gẹ́gẹ́ bí beta-carotene) àti vitamin E. Vitamin A ṣe pàtàkì gidigidi fún ìdàgbàsókè ojú ọmọ, ètò ajẹsára, àti awọ ara. Ó ń ràn lọ́wọ́ láti mú kí ara gba àwọn vitamin tí ó dá lórí ọ̀rá.',
