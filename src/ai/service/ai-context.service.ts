@@ -5,7 +5,7 @@ import {
   type AiPromptContext,
   resolveTrimester,
 } from '../constants/ai-prompts';
-import { MotherStageEnum } from '../../user/enum/user.enum';
+import { LanguageEnum, MotherStageEnum } from '../../user/enum/user.enum';
 
 @Injectable()
 export class AiContextService {
@@ -26,7 +26,10 @@ export class AiContextService {
       );
     }
 
-    const dashboard = await this.dashboardService.getDashboard(userId);
+    const dashboard = await this.dashboardService.getDashboard(
+      userId,
+      LanguageEnum.English,
+    );
     const currentWeek = dashboard.currentWeek ?? null;
     const trimester =
       user.motherStage === MotherStageEnum.Pregnant && currentWeek != null

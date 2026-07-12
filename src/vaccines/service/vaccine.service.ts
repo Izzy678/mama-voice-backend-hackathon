@@ -6,8 +6,12 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { UserService } from '../../user/service/user.service';
-import { MotherStageEnum } from '../../user/enum/user.enum';
-import { NIGERIA_VACCINE_SCHEDULE } from '../constants/vaccine-schedule';
+import { LanguageEnum, MotherStageEnum } from '../../user/enum/user.enum';
+import {
+  NIGERIA_VACCINE_SCHEDULE,
+  resolveDueDateString,
+  resolveVaccineName,
+} from '../constants/vaccine-schedule';
 import { VaccineTrackerEntity } from '../entity/vaccine-tracker.entity';
 import { LogVaccineBody } from '../dto/vaccine.dto';
 
@@ -21,7 +25,7 @@ export class VaccineService {
     private readonly userService: UserService,
   ) {}
 
-  async getVaccines(userId: string) {
+  async getVaccines(userId: string, lang: LanguageEnum) {
     const user = await this.userService.find({ id: userId });
     if (!user) throw new NotFoundException('User not found');
     if (!user.motherStage || !user.targetDate) {
@@ -45,8 +49,8 @@ export class VaccineService {
       this.vaccineTrackerRepository.create({
         userId,
         vaccineId: entry.vaccineId,
-        vaccineName: entry.vaccineName,
-        dueDateString: entry.dueDateString,
+        vaccineName: entry.vaccineName[LanguageEnum.English],
+        dueDateString: entry.dueDateString[LanguageEnum.English],
         isCompleted: false,
         administeredDate: null,
         sideEffects: null,
@@ -73,8 +77,8 @@ export class VaccineService {
 
       return {
         vaccineId: entry.vaccineId,
-        vaccineName: entry.vaccineName,
-        dueDateString: entry.dueDateString,
+        vaccineName: resolveVaccineName(entry, lang),
+        dueDateString: resolveDueDateString(entry, lang),
         dueDate,
         isCompleted: row?.isCompleted ?? false,
         administeredDate: row?.administeredDate
@@ -103,12 +107,13 @@ export class VaccineService {
       tracker = this.vaccineTrackerRepository.create({
         userId,
         vaccineId: scheduleEntry.vaccineId,
-        vaccineName: scheduleEntry.vaccineName,
-        dueDateString: scheduleEntry.dueDateString,
+        vaccineName: scheduleEntry.vaccineName[LanguageEnum.English],
+        dueDateString: scheduleEntry.dueDateString[LanguageEnum.English],
       });
     }
 
-    tracker.vaccineName = body.vaccineName ?? scheduleEntry.vaccineName;
+    tracker.vaccineName =
+      body.vaccineName ?? scheduleEntry.vaccineName[LanguageEnum.English];
     tracker.isCompleted = body.isCompleted ?? true;
     tracker.administeredDate = new Date(body.administeredDate);
     tracker.sideEffects = body.sideEffects ?? null;

@@ -11,29 +11,30 @@ import {
   FoodStageEnum,
   TrimesterEnum,
 } from '../enum/food.enum';
+import { LanguageEnum } from '../../user/enum/user.enum';
 
 @Entity('foods')
 export class FoodEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'varchar', length: 150 })
-  name: string;
+  @Column({ type: 'jsonb' })
+  name: Record<LanguageEnum, string>;
 
   @Column({ type: 'simple-enum', enum: FoodCategoryEnum })
   category: FoodCategoryEnum;
 
-  @Column({ type: 'text' })
-  benefits: string;
+  @Column({ type: 'jsonb' })
+  benefits: Record<LanguageEnum, string>;
 
-  @Column({ type: 'text' })
-  mamaVoiceTip: string;
+  @Column({ type: 'jsonb' })
+  mamaVoiceTip: Record<LanguageEnum, string>;
 
-  @Column({ type: 'text', nullable: true })
-  dangerWarning: string | null;
+  @Column({ type: 'jsonb', nullable: true })
+  dangerWarning: Record<LanguageEnum, string> | null;
 
-  @Column({ type: 'text' })
-  preparationTips: string;
+  @Column({ type: 'jsonb' })
+  preparationTips: Record<LanguageEnum, string>;
 
   @Column({ type: 'smallint' })
   affordabilityRating: number;
@@ -56,14 +57,14 @@ export class FoodEntity {
   @Column({ type: 'simple-array' })
   keyNutrients: string[];
 
-  @Column({ type: 'text' })
-  servingSuggestion: string;
+  @Column({ type: 'jsonb' })
+  servingSuggestion: Record<LanguageEnum, string>;
 
   @Column({ type: 'simple-array' })
   pairsWellWith: string[];
 
-  @Column({ type: 'simple-array', nullable: true })
-  avoidWith: string[] | null;
+  @Column({ type: 'jsonb', nullable: true })
+  avoidWith: Record<LanguageEnum, string[]> | null;
 
   @Column({ type: 'boolean', default: false })
   isHighIron: boolean;

@@ -5,6 +5,7 @@ export enum FoodCategoryEnum {
   Grains = 'Grains',
   Fruits = 'Fruits',
   Dairy = 'Dairy',
+  Fats = 'Fats',
   Soups = 'Soups',
   Drinks = 'Drinks',
 }
