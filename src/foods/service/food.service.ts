@@ -4,6 +4,8 @@ import { Repository } from 'typeorm';
 import { FOOD_SEED_DATA, FoodItem } from '../data/food.seed';
 import { FoodEntity } from '../entity/food.entity';
 import { FoodStageEnum } from '../enum/food.enum';
+import { LanguageEnum } from '../../user/enum/user.enum';
+import { translateFoodTerms } from '../constants/food-term-translations';
 
 const DEFAULT_FOOD_IMAGE_URL =
   'https://res.cloudinary.com/djnl9luvi/image/upload/v1781598746/default-image_zuz3ag.webp';
@@ -60,16 +62,55 @@ export class FoodService implements OnModuleInit {
       .execute();
   }
 
-  async findAll(stage?: 'PREGNANT' | 'POSTPARTUM') {
+  async findAll(stage: 'PREGNANT' | 'POSTPARTUM' | undefined, lang: LanguageEnum) {
     const foods = await this.foodRepository.find({
       where: { isActive: true },
       select: FOOD_PUBLIC_SELECT,
-      order: { category: 'ASC', name: 'ASC' },
+      order: { category: 'ASC' },
     });
 
     const filtered = stage ? this.filterByStage(foods, stage) : foods;
 
-    return { foods: filtered };
+    const localized = filtered
+      .map((food) => this.localize(food, lang))
+      .sort(
+        (a, b) =>
+          a.category.localeCompare(b.category) || a.name.localeCompare(b.name),
+      );
+
+    return { foods: localized };
+  }
+
+  private localize(food: FoodEntity, lang: LanguageEnum) {
+    const resolve = (record: Record<LanguageEnum, string>) =>
+      record[lang] ?? record[LanguageEnum.English];
+
+    return {
+      id: food.id,
+      name: resolve(food.name),
+      category: food.category,
+      benefits: resolve(food.benefits),
+      mamaVoiceTip: resolve(food.mamaVoiceTip),
+      dangerWarning: food.dangerWarning ? resolve(food.dangerWarning) : null,
+      preparationTips: resolve(food.preparationTips),
+      affordabilityRating: food.affordabilityRating,
+      availabilityRating: food.availabilityRating,
+      imageUrls: food.imageUrls,
+      nutritionalValues: food.nutritionalValues,
+      suitableFor: food.suitableFor,
+      trimesterRecommendation: food.trimesterRecommendation,
+      keyNutrients: translateFoodTerms(food.keyNutrients, lang),
+      servingSuggestion: resolve(food.servingSuggestion),
+      pairsWellWith: translateFoodTerms(food.pairsWellWith, lang),
+      avoidWith: food.avoidWith
+        ? (food.avoidWith[lang] ?? food.avoidWith[LanguageEnum.English])
+        : null,
+      isHighIron: food.isHighIron,
+      isHighFolate: food.isHighFolate,
+      isHighCalcium: food.isHighCalcium,
+      isHighProtein: food.isHighProtein,
+      isHighVitaminC: food.isHighVitaminC,
+    };
   }
 
   private toEntity(item: FoodItem): Partial<FoodEntity> {
