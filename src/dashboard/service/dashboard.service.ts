@@ -1,7 +1,12 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { UserService } from '../../user/service/user.service';
-import { MotherStageEnum } from '../../user/enum/user.enum';
-import { NIGERIA_VACCINE_SCHEDULE } from '../../vaccines/constants/vaccine-schedule';
+import { LanguageEnum, MotherStageEnum } from '../../user/enum/user.enum';
+import {
+    NIGERIA_VACCINE_SCHEDULE,
+    findScheduleEntry,
+    resolveVaccineName,
+} from '../../vaccines/constants/vaccine-schedule';
+import { resolvePostpartumStatusText, resolvePregnantStatusText } from '../constants/dashboard-text';
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -9,7 +14,7 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
 export class DashboardService {
     constructor(private readonly userService: UserService) { }
 
-    async getDashboard(userId: string) {
+    async getDashboard(userId: string, lang: LanguageEnum) {
         const user = await this.userService.find({ id: userId });
         if (!user) {
             throw new NotFoundException('User not found');
@@ -25,26 +30,29 @@ export class DashboardService {
         targetDate.setHours(0, 0, 0, 0);
 
         if (user.motherStage === MotherStageEnum.Pregnant) {
-            return this.buildPregnantDashboard(user.firstName, today, targetDate);
+            return this.buildPregnantDashboard(user.firstName, today, targetDate, lang);
         }
 
-        return this.buildPostpartumDashboard(user.firstName, today, targetDate);
+        return this.buildPostpartumDashboard(user.firstName, today, targetDate, lang);
     }
 
     private buildPregnantDashboard(
         firstName: string | null,
         today: Date,
         dueDate: Date,
+        lang: LanguageEnum,
     ) {
         const daysUntilDue = Math.round((dueDate.getTime() - today.getTime()) / MS_PER_DAY);
         const pregnancyWeek = Math.max(1, Math.min(40, 40 - Math.ceil(daysUntilDue / 7)));
 
+        const firstVaccine = findScheduleEntry('vax-0');
+
         return {
             firstName: firstName ?? '',
-            statusText: `You are ${pregnancyWeek} weeks pregnant`,
+            statusText: resolvePregnantStatusText(lang, pregnancyWeek),
             currentWeek: pregnancyWeek,
             daysToNextVaccine: Math.max(0, daysUntilDue),
-            nextVaccineName: 'BCG, OPV 0 & Hepatitis B (at birth)',
+            nextVaccineName: firstVaccine ? resolveVaccineName(firstVaccine, lang) : null,
         };
     }
 
@@ -52,6 +60,7 @@ export class DashboardService {
         firstName: string | null,
         today: Date,
         birthDate: Date,
+        lang: LanguageEnum,
     ) {
         const babyAgeDays = Math.round((today.getTime() - birthDate.getTime()) / MS_PER_DAY);
         const babyAgeWeeks = Math.floor(babyAgeDays / 7);
@@ -65,12 +74,12 @@ export class DashboardService {
             const nextDue = new Date(birthDate);
             nextDue.setDate(nextDue.getDate() + nextVaccine.weekAge * 7);
             daysToNextVaccine = Math.max(0, Math.round((nextDue.getTime() - today.getTime()) / MS_PER_DAY));
-            nextVaccineName = nextVaccine.vaccineName;
+            nextVaccineName = resolveVaccineName(nextVaccine, lang);
         }
 
         return {
             firstName: firstName ?? '',
-            statusText: `Your baby is ${babyAgeWeeks} weeks old`,
+            statusText: resolvePostpartumStatusText(lang, babyAgeWeeks),
             currentWeek: babyAgeWeeks,
             daysToNextVaccine,
             nextVaccineName,

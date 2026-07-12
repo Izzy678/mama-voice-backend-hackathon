@@ -6,13 +6,16 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Token } from '../../auth/dto/auth.dto';
 import { TokenDataDecorator } from '../../utils/decotator/token.decorator';
+import { ResolvedLanguage } from '../../utils/decotator/language.decorator';
 import { AuthGuard } from '../../utils/guard/auth.guard';
 import { JoiObjectValidationPipe } from '../../utils/pipes/validation.pipe';
+import { LanguageEnum } from '../../user/enum/user.enum';
 import type { LogVaccineBody } from '../dto/vaccine.dto';
 import {
   LogVaccineRequestDto,
@@ -31,11 +34,20 @@ export class VaccineController {
   @Get()
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Get vaccination checklist for the user\'s baby' })
+  @ApiQuery({
+    name: 'lang',
+    required: false,
+    enum: LanguageEnum,
+    description: 'Overrides the response language for this request. Falls back to the user\'s profile language, then English.',
+  })
   @ApiOkResponse({ type: VaccinesListResponseDto })
   @ApiBadRequestResponse({ description: 'Profile is incomplete' })
   @ApiUnauthorizedResponse({ description: 'Missing or invalid access token' })
-  getVaccines(@TokenDataDecorator() token: Token) {
-    return this.vaccineService.getVaccines(token.userId);
+  getVaccines(
+    @TokenDataDecorator() token: Token,
+    @ResolvedLanguage() lang: LanguageEnum,
+  ) {
+    return this.vaccineService.getVaccines(token.userId, lang);
   }
 
   @Post('log')
