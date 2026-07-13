@@ -12,6 +12,12 @@ const LANGUAGE_ALIASES: Record<string, LanguageEnum> = {
   hausa: LanguageEnum.Hausa,
   ha: LanguageEnum.Hausa,
   'ha-ng': LanguageEnum.Hausa,
+  pidgin: LanguageEnum.Pidgin,
+  pcm: LanguageEnum.Pidgin,
+  'pcm-ng': LanguageEnum.Pidgin,
+  'nigerian pidgin': LanguageEnum.Pidgin,
+  'naija pidgin': LanguageEnum.Pidgin,
+  naija: LanguageEnum.Pidgin,
 };
 
 export function normalizeDetectedLanguage(
