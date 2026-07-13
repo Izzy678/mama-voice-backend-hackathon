@@ -19,4 +19,5 @@ export enum LanguageEnum {
   Yoruba = 'Yoruba',
   Igbo = 'Igbo',
   Hausa = 'Hausa',
+  Pidgin = 'Pidgin',
 }
