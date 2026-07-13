@@ -33,6 +33,7 @@ import type {
   SttResult,
 } from '../../voice/dto/voice.dto';
 import { AiProviderEnum } from '../enum/ai.enum';
+import { normalizeSpokenText } from '../utils/normalize-spoken-text';
 
 const UNAVAILABLE_FALLBACK =
   'I am unable to answer right now. For urgent concerns, please contact your health worker or visit the nearest facility.';
@@ -109,9 +110,12 @@ export class AiService {
       );
 
       return {
-        spokenResponse: parsed.spokenResponse || UNAVAILABLE_FALLBACK,
-        spokenResponseEnglish:
+        spokenResponse: normalizeSpokenText(
+          parsed.spokenResponse || UNAVAILABLE_FALLBACK,
+        ),
+        spokenResponseEnglish: normalizeSpokenText(
           parsed.spokenResponseEnglish || UNAVAILABLE_FALLBACK,
+        ),
         riskLevel: parsed.riskLevel || AiRiskLevel.LOW,
         isDangerSign: false,
       };
