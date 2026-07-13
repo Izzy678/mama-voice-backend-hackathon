@@ -33,6 +33,7 @@ import type {
   SttResult,
 } from '../../voice/dto/voice.dto';
 import { AiProviderEnum } from '../enum/ai.enum';
+import { normalizeSpokenText } from '../utils/normalize-spoken-text';
 
 const UNAVAILABLE_FALLBACK =
   'I am unable to answer right now. For urgent concerns, please contact your health worker or visit the nearest facility.';
@@ -109,9 +110,12 @@ export class AiService {
       );
 
       return {
-        spokenResponse: parsed.spokenResponse || UNAVAILABLE_FALLBACK,
-        spokenResponseEnglish:
+        spokenResponse: normalizeSpokenText(
+          parsed.spokenResponse || UNAVAILABLE_FALLBACK,
+        ),
+        spokenResponseEnglish: normalizeSpokenText(
           parsed.spokenResponseEnglish || UNAVAILABLE_FALLBACK,
+        ),
         riskLevel: parsed.riskLevel || AiRiskLevel.LOW,
         isDangerSign: false,
       };
@@ -139,7 +143,7 @@ export class AiService {
         [
           'Create a short chat title for this maternal health question from a Nigerian mother.',
           'Rules:',
-          '- Write the title in the SAME language as the question (Yoruba, Igbo, Hausa, or English).',
+          '- Write the title in the SAME language as the question (Yoruba, Igbo, Hausa, Pidgin, or English).',
           '- Do NOT translate the title to English unless the question is in English.',
           '- Use 6 words or fewer.',
           '- Return only the title text — no quotes, labels, or trailing punctuation.',
@@ -170,10 +174,12 @@ export class AiService {
       new HumanMessage(
         [
           `Detect the primary language of this maternal health text query from a Nigerian mother.`,
-          `Languages: Yoruba, Igbo, Hausa, English.`,
+          `Languages: Yoruba, Igbo, Hausa, Pidgin, English.`,
+          `Pidgin means Nigerian Pidgin (Naija) — e.g. wetin, dey, abeg, no be, how far, una, wahala — NOT standard English.`,
+          `If the text mixes Pidgin markers with English, prefer Pidgin over English.`,
           `The user's profile language is ${profileLanguage} — use as a hint only when unsure.`,
           `Query: ${text}`,
-          `detectedLanguage must be one of: Yoruba, Igbo, Hausa, English.`,
+          `detectedLanguage must be one of: Yoruba, Igbo, Hausa, Pidgin, English.`,
           `languageConfidence is 0 to 1 for detectedLanguage.`,
         ].join(' '),
       ),
@@ -221,11 +227,14 @@ export class AiService {
               type: 'text',
               text: [
                 `Transcribe maternal health voice queries from Nigerian mothers.`,
-                `Detect the primary spoken language: Yoruba, Igbo, Hausa, or English.`,
+                `Detect the primary spoken language: Yoruba, Igbo, Hausa, Pidgin, or English.`,
+                `Pidgin means Nigerian Pidgin (Naija) — e.g. wetin, dey, abeg, no be, how far, una, wahala — NOT standard English.`,
+                `If speech mixes Pidgin markers with English, prefer Pidgin over English.`,
                 `The user's profile language is ${language} — use as a hint only when unsure.`,
                 `For Yoruba, use proper orthography and tone marks where possible (e.g. oúnjẹ, ọmọ, báwo).`,
+                `For Pidgin, transcribe in natural Nigerian Pidgin spelling (not forced into standard English).`,
                 `Likely vocabulary: ${MATERNAL_HEALTH_STT_VOCABULARY}.`,
-                `detectedLanguage must be one of: Yoruba, Igbo, Hausa, English.`,
+                `detectedLanguage must be one of: Yoruba, Igbo, Hausa, Pidgin, English.`,
                 `confidence is 0 to 1 for transcript accuracy — use below 0.6 if unsure about words.`,
                 `languageConfidence is 0 to 1 for detectedLanguage.`,
                 `If silent or unintelligible, return empty transcript with confidence 0.`,

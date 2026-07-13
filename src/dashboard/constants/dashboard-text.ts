@@ -7,6 +7,7 @@ const PREGNANT_STATUS_TEXT: Record<LanguageEnum, StatusTextTemplate> = {
   [LanguageEnum.Yoruba]: (week) => `O ti lóyún fún ọ̀sẹ̀ ${week}`,
   [LanguageEnum.Igbo]: (week) => `Ị dị ime izu ${week}`,
   [LanguageEnum.Hausa]: (week) => `Kina da ciki na makonni ${week}`,
+  [LanguageEnum.Pidgin]: (week) => `You don get belle for ${week} weeks`,
 };
 
 const POSTPARTUM_STATUS_TEXT: Record<LanguageEnum, StatusTextTemplate> = {
@@ -14,6 +15,7 @@ const POSTPARTUM_STATUS_TEXT: Record<LanguageEnum, StatusTextTemplate> = {
   [LanguageEnum.Yoruba]: (week) => `Ọmọ rẹ ti pé ọ̀sẹ̀ ${week}`,
   [LanguageEnum.Igbo]: (week) => `Nwa gị dị izu ${week}`,
   [LanguageEnum.Hausa]: (week) => `Jaririnki yana da makonni ${week}`,
+  [LanguageEnum.Pidgin]: (week) => `Your pikin don old ${week} weeks`,
 };
 
 export function resolvePregnantStatusText(lang: LanguageEnum, week: number): string {

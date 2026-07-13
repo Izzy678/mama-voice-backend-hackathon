@@ -4,7 +4,9 @@ export class EnumsResponseDto {
   @ApiProperty({ example: ['Pregnant', 'New Mom'] })
   profileTypes: string[];
 
-  @ApiProperty({ example: ['Yoruba', 'Igbo', 'Hausa'] })
+  @ApiProperty({
+    example: ['English', 'Yoruba', 'Igbo', 'Hausa', 'Pidgin'],
+  })
   languages: string[];
 
   @ApiProperty({ example: ['Pregnant', 'Postpartum'] })

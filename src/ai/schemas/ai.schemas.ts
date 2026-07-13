@@ -16,6 +16,7 @@ export const languageDetectionSchema = z.object({
     LanguageEnum.Igbo,
     LanguageEnum.Hausa,
     LanguageEnum.English,
+    LanguageEnum.Pidgin,
   ]),
   languageConfidence: z.number().min(0).max(1),
 });
@@ -30,6 +31,7 @@ export const sttResponseSchema = z.object({
     LanguageEnum.Igbo,
     LanguageEnum.Hausa,
     LanguageEnum.English,
+    LanguageEnum.Pidgin,
   ]),
   languageConfidence: z.number().min(0).max(1),
 });
