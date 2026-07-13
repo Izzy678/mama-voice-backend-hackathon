@@ -2,12 +2,16 @@ import { LanguageEnum } from '../../user/enum/user.enum';
 
 export const SPITCH_STT_URL = 'https://api.spitch.app/v1/transcriptions';
 
-/** ISO 639 codes for Spitch STT. */
+/**
+ * ISO 639 codes for Spitch STT.
+ * Pidgin has no Spitch language code — fall back to English when Spitch is used.
+ */
 export const STT_LANGUAGE_CODE: Record<LanguageEnum, string> = {
   [LanguageEnum.English]: 'en',
   [LanguageEnum.Yoruba]: 'yo',
   [LanguageEnum.Igbo]: 'ig',
   [LanguageEnum.Hausa]: 'ha',
+  [LanguageEnum.Pidgin]: 'en',
 };
 
 /**
@@ -33,6 +37,14 @@ export const MATERNAL_HEALTH_STT_VOCABULARY = [
   'kedu',
   'bawo',
   'kini',
+  'wetin',
+  'dey',
+  'abeg',
+  'wahala',
+  'belle',
+  'pikin',
+  'how far',
+  'no be',
   'vaccine',
   'immunization',
   'trimester',

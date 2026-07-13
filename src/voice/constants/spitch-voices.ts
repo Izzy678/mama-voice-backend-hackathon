@@ -10,6 +10,7 @@ export const SPITCH_VOICE_BY_LANGUAGE: Record<LanguageEnum, string> = {
   [LanguageEnum.Yoruba]: 'funmi',
   [LanguageEnum.Igbo]: 'ngozi',
   [LanguageEnum.Hausa]: 'zainab',
+  [LanguageEnum.Pidgin]: 'remi',
 };
 
 export function resolveSpitchVoice(language: LanguageEnum): string {
