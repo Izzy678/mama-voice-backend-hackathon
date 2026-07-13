@@ -38,11 +38,25 @@ const VOICE_WRITING_RULES = `VOICE WRITING RULES for spokenResponse (native lang
 - Sentence 1 must be the direct answer or most important advice.
 - Do NOT put a disclaimer in spokenResponse.`;
 
-const BILINGUAL_RULES = (language: LanguageEnum) => `CRITICAL BILINGUAL RULES:
+const PIDGIN_BILINGUAL_RULES = `CRITICAL BILINGUAL RULES:
+- spokenResponse MUST be written entirely in Nigerian Pidgin (Naija) — this is converted to speech by TTS.
+- Use natural Nigerian Pidgin (e.g. "you dey", "wetin", "abeg", "no worry", "make you"), NOT standard English and NOT "broken English".
+- Do NOT use Yoruba/Igbo/Hausa for spokenResponse when language is Pidgin.
+- spokenResponseEnglish MUST be written entirely in standard English — for reading on screen.
+- Both versions must convey the same medical advice.
+- Spell Pidgin clearly for TTS (short sentences, everyday Naija words).`;
+
+const BILINGUAL_RULES = (language: LanguageEnum) => {
+  if (language === LanguageEnum.Pidgin) {
+    return PIDGIN_BILINGUAL_RULES;
+  }
+
+  return `CRITICAL BILINGUAL RULES:
 - spokenResponse MUST be written entirely in ${language} — this is converted to speech by TTS. NEVER put English in spokenResponse.
 - spokenResponseEnglish MUST be written entirely in English — for reading on screen.
 - Both versions must convey the same medical advice.
 - Use proper tone marks in ${language} where applicable (especially for Yoruba).`;
+};
 
 const JSON_SCHEMA = `Return ONLY valid JSON with exactly this shape:
 {
