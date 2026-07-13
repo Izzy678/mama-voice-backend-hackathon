@@ -46,23 +46,17 @@ export class FoodService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    const count = await this.foodRepository.count();
+    await this.reseedFromSeedData();
+  }
 
-    if (count !== FOOD_SEED_DATA.length) {
-      await this.foodRepository.clear();
-      const foods = FOOD_SEED_DATA.map((item) =>
-        this.foodRepository.create(this.toEntity(item)),
-      );
-      await this.foodRepository.save(foods);
-      return;
-    }
-
-    await this.foodRepository
-      .createQueryBuilder()
-      .update(FoodEntity)
-      .set({ imageUrls: [DEFAULT_FOOD_IMAGE_URL] })
-      .where('imageUrls IS NULL OR imageUrls = :empty', { empty: '[]' })
-      .execute();
+  /** Clears and reloads all foods from `FOOD_SEED_DATA` (includes Pidgin + other locales). */
+  async reseedFromSeedData(): Promise<number> {
+    await this.foodRepository.clear();
+    const foods = FOOD_SEED_DATA.map((item) =>
+      this.foodRepository.create(this.toEntity(item)),
+    );
+    await this.foodRepository.save(foods);
+    return foods.length;
   }
 
   async findAll(stage: 'PREGNANT' | 'POSTPARTUM' | undefined, lang: LanguageEnum) {
