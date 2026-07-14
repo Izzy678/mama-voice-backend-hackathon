@@ -27,6 +27,7 @@ import {
   ConversationDetailDto,
   ConversationListResponseDto,
   ConversationSummaryDto,
+  MessageAudioResponseDto,
 } from '../dto/conversation.swagger.dto';
 import { ConversationService } from '../service/conversation.service';
 
@@ -61,6 +62,24 @@ export class ConversationController {
     @TokenDataDecorator() token: Token,
   ) {
     return this.conversationService.listConversations(token.userId, query);
+  }
+
+  @Get('messages/:messageId/audio')
+  @UseGuards(AuthGuard)
+  @ApiOperation({
+    summary: 'Poll assistant message audio status',
+    description:
+      'Call after a voice/text query while audioUrl was null. Poll until status is ready.',
+  })
+  @ApiParam({ name: 'messageId', description: 'Assistant message UUID from the query response' })
+  @ApiOkResponse({ type: MessageAudioResponseDto })
+  @ApiNotFoundResponse({ description: 'Message or conversation not found' })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid access token' })
+  getMessageAudio(
+    @Param('messageId') messageId: string,
+    @TokenDataDecorator() token: Token,
+  ) {
+    return this.conversationService.getMessageAudio(token.userId, messageId);
   }
 
   @Get(':id')

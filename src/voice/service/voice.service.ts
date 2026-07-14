@@ -157,21 +157,7 @@ export class VoiceService {
       aiHistory,
     );
 
-    const ttsResult = await this.ttsService.synthesize(
-      aiResponse.spokenResponse,
-      language,
-    );
-
-    let audioUrl: string | null = null;
-    if (ttsResult.audioBuffer) {
-      audioUrl = await this.fileService.uploadAudioBuffer(
-        ttsResult.audioBuffer,
-        ttsResult.audioContentType ?? 'audio/mpeg',
-        { userId },
-      );
-    }
-
-    await this.conversationService.appendExchange(
+    const { assistantMessageId } = await this.conversationService.appendExchange(
       conversation.id,
       {
         content: textQuery,
@@ -184,11 +170,16 @@ export class VoiceService {
         spokenResponse: aiResponse.spokenResponse,
         language,
         riskLevel: aiResponse.riskLevel,
-        audioUrl,
-        audioContentType: audioUrl
-          ? (ttsResult.audioContentType ?? 'audio/mpeg')
-          : null,
+        audioUrl: null,
+        audioContentType: null,
       },
+    );
+
+    void this.synthesizeAndAttachAudio(
+      userId,
+      assistantMessageId,
+      aiResponse.spokenResponse,
+      language,
     );
 
     return {
@@ -200,11 +191,71 @@ export class VoiceService {
       profileLanguage,
       detectedLanguage,
       conversationId: conversation.id,
-      audioUrl,
-      audioContentType: audioUrl
-        ? (ttsResult.audioContentType ?? 'audio/mpeg')
-        : null,
+      assistantMessageId,
+      audioUrl: null,
+      audioContentType: null,
     };
+  }
+
+  private async synthesizeAndAttachAudio(
+    userId: string,
+    assistantMessageId: string,
+    spokenResponse: string,
+    language: LanguageEnum,
+  ): Promise<void> {
+    try {
+      const ttsResult = await this.ttsService.synthesize(
+        spokenResponse,
+        language,
+      );
+
+      if (!ttsResult.audioBuffer) {
+        this.logger.warn(
+          `TTS produced no audio for message=${assistantMessageId}`,
+        );
+        await this.conversationService.updateMessageAudio(
+          assistantMessageId,
+          null,
+          'failed',
+        );
+        return;
+      }
+
+      const audioUrl = await this.fileService.uploadAudioBuffer(
+        ttsResult.audioBuffer,
+        ttsResult.audioContentType ?? 'audio/mpeg',
+        { userId },
+      );
+
+      if (!audioUrl) {
+        this.logger.warn(
+          `Audio upload failed for message=${assistantMessageId}`,
+        );
+        await this.conversationService.updateMessageAudio(
+          assistantMessageId,
+          null,
+          'failed',
+        );
+        return;
+      }
+
+      await this.conversationService.updateMessageAudio(
+        assistantMessageId,
+        audioUrl,
+        ttsResult.audioContentType ?? 'audio/mpeg',
+      );
+    } catch (error) {
+      this.logger.error(
+        `Background TTS failed for message=${assistantMessageId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      await this.conversationService.updateMessageAudio(
+        assistantMessageId,
+        null,
+        'failed',
+      );
+    }
   }
 
   private async resolveUserLanguage(userId: string): Promise<LanguageEnum> {

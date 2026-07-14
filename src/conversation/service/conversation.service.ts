@@ -19,6 +19,7 @@ import type {
   ConversationListResult,
   ConversationMessageItem,
   ConversationSummary,
+  MessageAudioResult,
 } from '../dto/conversation.dto';
 import type { PaginationQuery } from '../../utils/pagination/pagination.dto';
 import { ConversationMessageEntity } from '../entity/conversation-message.entity';
@@ -176,19 +177,92 @@ export class ConversationService {
       assistantEntity,
     ]);
 
-    if (conversation.title === DEFAULT_CONVERSATION_TITLE) {
-      conversation.title = await this.resolveTitleForFirstMessage(
-        userMessage.content,
-      );
-    }
-
     conversation.lastMessageAt = savedAssistant.createdAt;
     await this.conversationRepository.save(conversation);
+
+    if (conversation.title === DEFAULT_CONVERSATION_TITLE) {
+      void this.resolveTitleInBackground(conversation.id, userMessage.content);
+    }
 
     return {
       userMessageId: savedUser.id,
       assistantMessageId: savedAssistant.id,
     };
+  }
+
+  async updateMessageAudio(
+    messageId: string,
+    audioUrl: string | null,
+    audioContentType: string | null,
+  ): Promise<void> {
+    await this.messageRepository.update(messageId, {
+      audioUrl,
+      audioContentType,
+    });
+  }
+
+  async getMessageAudio(
+    userId: string,
+    messageId: string,
+  ): Promise<MessageAudioResult> {
+    const message = await this.messageRepository.findOne({
+      where: { id: messageId },
+    });
+
+    if (!message || message.role !== ConversationMessageRole.Assistant) {
+      throw new NotFoundException('Message not found');
+    }
+
+    await this.findOwnedConversation(userId, message.conversationId);
+
+    if (message.audioUrl) {
+      return {
+        messageId: message.id,
+        status: 'ready',
+        audioUrl: message.audioUrl,
+        audioContentType: message.audioContentType,
+      };
+    }
+
+    if (message.audioContentType === 'failed') {
+      return {
+        messageId: message.id,
+        status: 'failed',
+        audioUrl: null,
+        audioContentType: null,
+      };
+    }
+
+    return {
+      messageId: message.id,
+      status: 'pending',
+      audioUrl: null,
+      audioContentType: null,
+    };
+  }
+
+  private resolveTitleInBackground(
+    conversationId: string,
+    firstMessageContent: string,
+  ): void {
+    void this.resolveTitleForFirstMessage(firstMessageContent)
+      .then(async (title) => {
+        if (title === DEFAULT_CONVERSATION_TITLE) {
+          return;
+        }
+
+        await this.conversationRepository.update(
+          { id: conversationId, title: DEFAULT_CONVERSATION_TITLE },
+          { title },
+        );
+      })
+      .catch((error) => {
+        this.logger.warn(
+          `Async conversation title failed for ${conversationId}: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      });
   }
 
   private async findOwnedConversation(

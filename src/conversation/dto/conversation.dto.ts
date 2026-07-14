@@ -62,3 +62,12 @@ export interface AppendAssistantMessageInput {
   audioUrl: string | null;
   audioContentType: string | null;
 }
+
+export type MessageAudioStatus = 'pending' | 'ready' | 'failed';
+
+export interface MessageAudioResult {
+  messageId: string;
+  status: MessageAudioStatus;
+  audioUrl: string | null;
+  audioContentType: string | null;
+}
