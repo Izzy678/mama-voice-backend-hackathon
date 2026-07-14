@@ -176,19 +176,41 @@ export class ConversationService {
       assistantEntity,
     ]);
 
-    if (conversation.title === DEFAULT_CONVERSATION_TITLE) {
-      conversation.title = await this.resolveTitleForFirstMessage(
-        userMessage.content,
-      );
-    }
-
     conversation.lastMessageAt = savedAssistant.createdAt;
     await this.conversationRepository.save(conversation);
+
+    if (conversation.title === DEFAULT_CONVERSATION_TITLE) {
+      void this.resolveTitleInBackground(conversation.id, userMessage.content);
+    }
 
     return {
       userMessageId: savedUser.id,
       assistantMessageId: savedAssistant.id,
     };
+  }
+
+  private resolveTitleInBackground(
+    conversationId: string,
+    firstMessageContent: string,
+  ): void {
+    void this.resolveTitleForFirstMessage(firstMessageContent)
+      .then(async (title) => {
+        if (title === DEFAULT_CONVERSATION_TITLE) {
+          return;
+        }
+
+        await this.conversationRepository.update(
+          { id: conversationId, title: DEFAULT_CONVERSATION_TITLE },
+          { title },
+        );
+      })
+      .catch((error) => {
+        this.logger.warn(
+          `Async conversation title failed for ${conversationId}: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      });
   }
 
   private async findOwnedConversation(
