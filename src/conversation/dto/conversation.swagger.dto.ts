@@ -111,3 +111,25 @@ export class ConversationListResponseDto {
   @ApiProperty({ type: PaginationMetaDto })
   pagination: PaginationMetaDto;
 }
+
+export class MessageAudioResponseDto {
+  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440001' })
+  messageId: string;
+
+  @ApiProperty({
+    enum: ['pending', 'ready', 'failed'],
+    example: 'pending',
+    description: 'pending = TTS still running; ready = audioUrl available',
+  })
+  status: 'pending' | 'ready' | 'failed';
+
+  @ApiProperty({
+    nullable: true,
+    example:
+      'https://res.cloudinary.com/example/raw/upload/v123/help-mum/tts/user-id/file.mp3',
+  })
+  audioUrl: string | null;
+
+  @ApiProperty({ nullable: true, example: 'audio/mpeg' })
+  audioContentType: string | null;
+}
