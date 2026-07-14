@@ -60,14 +60,21 @@ export class VoiceTextQueryResponseDto {
   conversationId: string;
 
   @ApiProperty({
+    example: '550e8400-e29b-41d4-a716-446655440001',
+    description:
+      'Assistant message id — poll GET /conversations/messages/:id/audio until audio is ready',
+  })
+  assistantMessageId: string;
+
+  @ApiProperty({
     nullable: true,
-    example:
-      'https://res.cloudinary.com/example/raw/upload/v123/help-mum/tts/user-id/file.mp3',
-    description: 'Hosted URL for spokenResponse audio, null if TTS or upload failed',
+    example: null,
+    description:
+      'Usually null on the first response. Poll the message audio endpoint for the hosted URL.',
   })
   audioUrl: string | null;
 
-  @ApiProperty({ nullable: true, example: 'audio/mpeg' })
+  @ApiProperty({ nullable: true, example: null })
   audioContentType: string | null;
 }
 

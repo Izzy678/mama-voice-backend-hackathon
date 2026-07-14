@@ -28,6 +28,7 @@ export interface VoiceTextQueryResponse {
   profileLanguage: LanguageEnum;
   detectedLanguage: LanguageEnum | null;
   conversationId: string;
+  assistantMessageId: string;
   audioUrl: string | null;
   audioContentType: string | null;
 }
